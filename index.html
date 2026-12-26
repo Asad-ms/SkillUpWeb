@@ -15,7 +15,7 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9733479073288759" crossorigin="anonymous"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script>
   // Apply saved theme before first paint to avoid a flash.
@@ -27,16 +27,18 @@
 </script>
 </head>
 <body>
+<div class="bg-orbs" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
 <main class="card">
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">▲</span> LevelUp</div>
+    <div class="brand"><span class="brand-mark">▲</span> LevelUp <span class="brand-tag">AI QUIZ</span></div>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle light and dark mode">🌙</button>
   </header>
 
   <!-- Topic selection -->
   <section id="selection-screen">
-    <h1>Choose your topic</h1>
-    <p class="subtitle">Fresh AI-generated interview questions, every time.</p>
+    <p class="eyebrow">AI-POWERED INTERVIEW PRACTICE</p>
+    <h1>Master any language,<br><span class="grad-text">one quiz at a time.</span></h1>
+    <p class="subtitle">Fresh questions generated for you in seconds — with explanations for every answer and a review of exactly what to revise.</p>
     <div id="topic-buttons" class="topic-grid"></div>
     <p id="history-line" class="history-line hidden"></p>
   </section>
@@ -85,6 +87,11 @@
       <p>Based on your answers, review these subtopics:</p>
       <ul id="feedback-list"></ul>
       <p id="perfect-score-feedback" class="hidden perfect">Perfect score — you answered everything correctly. Keep it up!</p>
+    </div>
+    <div id="review-box" class="review-box hidden">
+      <h3>Review your mistakes</h3>
+      <p class="review-sub">The correct answer and why, for every question you missed.</p>
+      <div id="review-list"></div>
     </div>
     <button id="restart-btn" class="btn btn-primary" type="button">Try another topic</button>
   </section>

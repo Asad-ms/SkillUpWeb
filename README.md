@@ -27,7 +27,7 @@ Browser (index.html + script.js)
 Netlify Function (netlify/functions/generate-questions.js)
    │  adds the secret API key, asks Gemini for JSON questions
    ▼
-Google Gemini API (gemini-3.8-flash, falls back to gemini-3.6-flash)
+Google Gemini API (gemini-3.5-flash-lite, falls back to gemini-3.6-flash / gemini-3.8-flash)
 ```
 
 The Gemini API key lives only in a Netlify environment variable (`API_KEY`)

@@ -20,6 +20,7 @@ exports.handler = async function(event, context) {
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: {
             responseMimeType: "application/json",
+            thinkingConfig: { thinkingLevel: "low" },
             responseSchema: {
                 type: "OBJECT",
                 properties: {
@@ -56,7 +57,7 @@ exports.handler = async function(event, context) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-            if (response.status !== 404) break; // only fall back if model is gone
+            if (response.ok) break; // fall back on any failure (retired model, overload)
         }
 
         if (!response.ok) {

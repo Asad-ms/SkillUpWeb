@@ -3,13 +3,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- TOPIC METADATA ---
     const topics = {
-        javascript: { name: "JavaScript", icon: 'JS', bg: '#ca8a04' },
-        python: { name: "Python", icon: 'Py', bg: '#2563eb' },
-        java: { name: "Java", icon: 'J', bg: '#dc2626' },
-        c: { name: "C", icon: 'C', bg: '#4b5563' },
-        cpp: { name: "C++", icon: 'C++', bg: '#0284c7' },
-        html: { name: "HTML", icon: '</>', bg: '#ea580c' },
-        sql: { name: "SQL", icon: 'DB', bg: '#0d9488' }
+        javascript: { name: "JavaScript", icon: 'JS', bg: 'linear-gradient(135deg,#f59e0b,#d97706)', desc: 'Web essentials' },
+        typescript: { name: "TypeScript", icon: 'TS', bg: 'linear-gradient(135deg,#2563eb,#1d4ed8)', desc: 'Typed JavaScript' },
+        python: { name: "Python", icon: 'Py', bg: 'linear-gradient(135deg,#3b82f6,#f59e0b)', desc: 'AI & data favourite' },
+        java: { name: "Java", icon: 'J', bg: 'linear-gradient(135deg,#ef4444,#b91c1c)', desc: 'Enterprise & DSA' },
+        cpp: { name: "C++", icon: 'C++', bg: 'linear-gradient(135deg,#0ea5e9,#0369a1)', desc: 'Performance & systems' },
+        c: { name: "C", icon: 'C', bg: 'linear-gradient(135deg,#64748b,#334155)', desc: 'Foundations' },
+        go: { name: "Go", icon: 'Go', bg: 'linear-gradient(135deg,#06b6d4,#0891b2)', desc: 'Cloud & backend' },
+        rust: { name: "Rust", icon: 'Rs', bg: 'linear-gradient(135deg,#f97316,#9a3412)', desc: 'Safe & blazing fast' },
+        kotlin: { name: "Kotlin", icon: 'Kt', bg: 'linear-gradient(135deg,#a855f7,#6d28d9)', desc: 'Modern Android' },
+        swift: { name: "Swift", icon: 'Sw', bg: 'linear-gradient(135deg,#fb7185,#e11d48)', desc: 'iOS development' },
+        sql: { name: "SQL", icon: 'DB', bg: 'linear-gradient(135deg,#14b8a6,#0f766e)', desc: 'Databases & queries' },
+        html: { name: "HTML & CSS", icon: '</>', bg: 'linear-gradient(135deg,#f97316,#2563eb)', desc: 'Build the web' }
     };
 
     // --- DOM ELEMENT REFERENCES ---
@@ -61,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let score = 0;
     let questions = [];
     let wrongAnswers = [];
+    let reviewItems = [];
 
     // --- FUNCTIONS ---
     
@@ -148,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentQuestionIndex = 0;
         score = 0;
         wrongAnswers = [];
-        
+        reviewItems = [];
         showScreen('quiz-screen');
         displayQuestion();
     }
@@ -200,6 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
             feedbackContainer.innerHTML = `<p class="verdict good">Correct!</p>` + (question.explanation ? `<p class="explanation">${question.explanation}</p>` : '');
         } else {
             wrongAnswers.push(question.subtopic);
+            reviewItems.push({ question: question.question, yourAnswer: selectedOption, correctAnswer, explanation: question.explanation || '', subtopic: question.subtopic || '' });
             selectedButton.classList.add('wrong');
             feedbackContainer.innerHTML = `<p class="verdict bad">Wrong! Correct answer: ${correctAnswer}</p>` + (question.explanation ? `<p class="explanation">${question.explanation}</p>` : '');
         }
@@ -251,6 +258,22 @@ document.addEventListener('DOMContentLoaded', () => {
              feedbackAnalysis.classList.add('hidden');
              perfectScoreFeedback.classList.remove('hidden');
         }
+        const reviewBox = document.getElementById('review-box');
+        const reviewList = document.getElementById('review-list');
+        if (reviewItems.length > 0) {
+            reviewBox.classList.remove('hidden');
+            reviewList.innerHTML = reviewItems.map((item, i) => `
+              <article class="review-item">
+                <p class="review-q"><span class="review-num">${i + 1}</span> ${item.question}</p>
+                <p class="review-line wrong-line">✕ Your answer: <strong>${item.yourAnswer}</strong></p>
+                <p class="review-line right-line">✓ Correct answer: <strong>${item.correctAnswer}</strong></p>
+                ${item.explanation ? `<p class="review-why">${item.explanation}</p>` : ''}
+                ${item.subtopic ? `<span class="review-tag">${item.subtopic}</span>` : ''}
+              </article>`).join('');
+        } else {
+            reviewBox.classList.add('hidden');
+            reviewList.innerHTML = '';
+        }
     }
 
     /**
@@ -262,8 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const topic = topics[topicKey];
             const button = document.createElement('button');
             button.className = 'topic-btn';
-            button.style.background = topic.bg;
-            button.innerHTML = `<span class="topic-icon">${topic.icon}</span> ${topic.name}`;
+            button.innerHTML = `<span class="topic-icon" style="background:${topic.bg}">${topic.icon}</span><span class="topic-meta"><span class="topic-name">${topic.name}</span><span class="topic-desc">${topic.desc}</span></span><span class="topic-arrow">→</span>`;
             button.onclick = () => selectTopic(topicKey);
             topicButtonsContainer.appendChild(button);
         }
