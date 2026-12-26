@@ -1,47 +1,143 @@
-/* --- Custom Styles --- */
+/* LevelUp — modern light/dark UI. Theme is set by data-theme on <html>. */
+:root {
+  --bg: #eef2ff;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --surface: #f8fafc;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #e0e7ff;
+  --correct-bg: #dcfce7;
+  --correct-border: #22c55e;
+  --correct-text: #15803d;
+  --wrong-bg: #fee2e2;
+  --wrong-border: #ef4444;
+  --wrong-text: #b91c1c;
+  --shadow: 0 20px 45px rgba(15, 23, 42, 0.12);
+}
+html[data-theme="dark"] {
+  --bg: #0b1120;
+  --card: #111827;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #1f2937;
+  --surface: #1e293b;
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-soft: #312e81;
+  --correct-bg: #14532d;
+  --correct-border: #22c55e;
+  --correct-text: #86efac;
+  --wrong-bg: #7f1d1d;
+  --wrong-border: #ef4444;
+  --wrong-text: #fca5a5;
+  --shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; padding: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg); color: var(--text);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.card {
+  width: 100%; max-width: 760px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 24px;
+  box-shadow: var(--shadow); padding: 28px;
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.brand { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+.brand-mark { color: var(--accent); }
+.theme-toggle {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  width: 42px; height: 42px; border-radius: 999px; font-size: 18px; cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.theme-toggle:hover { transform: scale(1.08); }
+h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 38px); text-align: center; letter-spacing: -0.02em; }
+.subtitle { text-align: center; color: var(--muted); margin: 0 0 28px; }
+.hidden { display: none !important; }
+.center { text-align: center; }
 
-/* Use the Inter font for the entire body */
-body { 
-    font-family: 'Inter', sans-serif; 
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+.topic-btn {
+  border: none; border-radius: 18px; padding: 22px 12px; cursor: pointer;
+  color: #fff; font: inherit; font-size: 18px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  transition: transform 0.2s ease, filter 0.2s ease;
 }
+.topic-btn:hover { transform: translateY(-3px) scale(1.02); filter: brightness(1.08); }
+.topic-icon { font-family: ui-monospace, monospace; font-size: 28px; font-weight: 800; }
+.history-line { text-align: center; color: var(--muted); margin: 22px 0 0; font-size: 14px; }
 
-/* A utility class for smooth transitions on elements */
-.transition-all { 
-    transition: all 0.3s ease-in-out; 
+.difficulty-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.chip {
+  border: none; border-radius: 999px; padding: 13px 26px; cursor: pointer;
+  color: #fff; font: inherit; font-weight: 700; font-size: 16px;
+  transition: transform 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
 }
+.chip:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.1); }
+.chip:disabled { opacity: 0.5; cursor: not-allowed; }
+.chip-easy { background: #22c55e; }
+.chip-medium { background: #eab308; }
+.chip-hard { background: #ef4444; }
+.chip-interview { background: #1d4ed8; }
 
-/* Ensure the topic buttons wrap nicely on different screen sizes */
-#topic-buttons { 
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
-}
-
-/* Base styles for all buttons, using Tailwind's @apply directive for consistency.
-   In a real project, you'd have a build step to process this.
-   For this example, these styles are applied via HTML classes, but this shows
-   how you would structure it in a CSS file. */
-.btn {
-    @apply font-bold py-3 px-6 rounded-lg focus:outline-none focus:ring-4 transition-all disabled:opacity-50 disabled:cursor-not-allowed;
-}
-.btn-primary {
-    @apply bg-indigo-600 text-white hover:bg-indigo-700 focus:ring-indigo-300;
-}
-.btn-secondary {
-    @apply bg-slate-200 text-slate-700 hover:bg-slate-300 focus:ring-slate-400;
-}
-
-/* Styles for the loading spinner animation */
+.loading { text-align: center; margin-top: 28px; color: var(--muted); }
 .loader {
-    width: 50px;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    border: 8px solid #0000; /* Transparent border */
-    border-right-color: #4f46e5; /* Indigo color for the spinner */
-    animation: l24 1s infinite linear;
+  width: 50px; aspect-ratio: 1; margin: 0 auto; border-radius: 50%;
+  border: 8px solid transparent; border-right-color: var(--accent);
+  animation: spin 1s infinite linear;
 }
+@keyframes spin { to { transform: rotate(1turn); } }
+.error-line { text-align: center; color: var(--wrong-text); font-weight: 600; margin-top: 22px; }
+.row-center { text-align: center; margin-top: 26px; }
 
-/* Keyframe animation for the spinner rotation */
-@keyframes l24 { 
-    to { 
-        transform: rotate(1turn); 
-    } 
+.btn {
+  border: none; border-radius: 12px; padding: 12px 22px; cursor: pointer;
+  font: inherit; font-weight: 700; transition: transform 0.2s ease, background 0.2s ease;
 }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+
+.quiz-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.quiz-head h2 { margin: 0; color: var(--accent); font-size: 22px; }
+.score-pill { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 5px 16px; border-radius: 999px; white-space: nowrap; }
+.progress-track { height: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.progress-bar { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.4s ease; }
+.question-count { color: var(--muted); font-size: 14px; margin: 10px 0 14px; }
+.question-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 18px; }
+.question-box p { margin: 0; font-size: clamp(17px, 3vw, 20px); font-weight: 600; line-height: 1.55; }
+.options-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 640px) { .options-grid { grid-template-columns: 1fr 1fr; } }
+.option-btn {
+  text-align: left; padding: 16px; border-radius: 14px; cursor: pointer;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  font: inherit; font-size: 16px; transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.option-btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+.option-btn:disabled { cursor: default; opacity: 0.85; }
+.option-btn.correct { background: var(--correct-bg); border-color: var(--correct-border); }
+.option-btn.wrong { background: var(--wrong-bg); border-color: var(--wrong-border); }
+.feedback { min-height: 3rem; text-align: center; padding-top: 14px; }
+.feedback .verdict { font-weight: 800; font-size: 18px; margin: 0 0 6px; }
+.feedback .verdict.good { color: var(--correct-text); }
+.feedback .verdict.bad { color: var(--wrong-text); }
+.feedback .explanation { color: var(--muted); margin: 0; line-height: 1.5; }
+.quiz-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+
+.final-score { font-size: 24px; color: var(--muted); margin: 0 0 24px; }
+.focus-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 26px; text-align: left; }
+.focus-box h3 { margin: 0 0 8px; }
+.focus-box p { color: var(--muted); margin: 0 0 8px; }
+.focus-box ul { margin: 0; padding-left: 20px; color: var(--accent); font-weight: 700; }
+.perfect { color: var(--correct-text) !important; font-weight: 700; }
+.foot { text-align: center; color: var(--muted); font-size: 13px; margin-top: 28px; }
+section { animation: fadeIn 0.35s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }

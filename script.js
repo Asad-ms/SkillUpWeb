@@ -3,13 +3,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- TOPIC METADATA ---
     const topics = {
-        javascript: { name: "JavaScript", icon: 'JS', color: 'bg-yellow-400' },
-        python: { name: "Python", icon: 'Py', color: 'bg-blue-500' },
-        java: { name: "Java", icon: 'J', color: 'bg-red-500' },
-        c: { name: "C", icon: 'C', color: 'bg-gray-600' },
-        cpp: { name: "C++", icon: 'C++', color: 'bg-sky-600' },
-        html: { name: "HTML", icon: '</>', color: 'bg-orange-500' },
-        sql: { name: "SQL", icon: 'DB', color: 'bg-teal-500' }
+        javascript: { name: "JavaScript", icon: 'JS', bg: '#ca8a04' },
+        python: { name: "Python", icon: 'Py', bg: '#2563eb' },
+        java: { name: "Java", icon: 'J', bg: '#dc2626' },
+        c: { name: "C", icon: 'C', bg: '#4b5563' },
+        cpp: { name: "C++", icon: 'C++', bg: '#0284c7' },
+        html: { name: "HTML", icon: '</>', bg: '#ea580c' },
+        sql: { name: "SQL", icon: 'DB', bg: '#0d9488' }
     };
 
     // --- DOM ELEMENT REFERENCES ---
@@ -36,6 +36,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const backToTopicsBtn = document.getElementById('back-to-topics-btn');
     const changeDifficultyBtn = document.getElementById('change-difficulty-btn');
     const restartBtn = document.getElementById('restart-btn');
+    const themeToggle = document.getElementById('theme-toggle');
+    const progressBar = document.getElementById('progress-bar');
+    const questionCount = document.getElementById('question-count');
+    const errorLine = document.getElementById('error-line');
+    const historyLine = document.getElementById('history-line');
+
+    // --- THEME (light/dark, remembered) ---
+    function syncThemeIcon() {
+        themeToggle.textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
+    }
+    themeToggle.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('levelup-theme', next);
+        syncThemeIcon();
+    });
+    syncThemeIcon();
 
     // --- STATE VARIABLES ---
     let currentTopic = '';
@@ -100,7 +117,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (error) {
             console.error("Error generating questions:", error);
-            alert("Sorry, we couldn't generate questions at the moment. Please try again later.");
+            errorLine.textContent = "Sorry, we couldn't generate questions right now. Please try again in a moment.";
+            errorLine.classList.remove('hidden');
             return null;
         }
     }
@@ -112,6 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function startQuiz(difficulty) {
         currentDifficulty = difficulty;
         
+        errorLine.classList.add('hidden');
         loadingContainer.classList.remove('hidden');
         difficultyButtons.querySelectorAll('button').forEach(b => b.disabled = true);
 
@@ -145,12 +164,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const question = questions[currentQuestionIndex];
         quizHeader.textContent = `${topics[currentTopic].name} (${currentDifficulty})`;
         scoreDisplay.textContent = `Score: ${score} / ${questions.length}`;
+        progressBar.style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+        questionCount.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
         questionText.textContent = question.question;
 
         question.options.forEach(option => {
             const button = document.createElement('button');
             button.textContent = option;
-            button.className = 'option-btn w-full text-left p-4 bg-slate-100 border border-slate-200 rounded-lg hover:bg-indigo-100 hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-400 transition-all';
+            button.className = 'option-btn';
             button.onclick = () => checkAnswer(option, button);
             optionsContainer.appendChild(button);
         });
@@ -169,18 +190,18 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.option-btn').forEach(btn => {
             btn.disabled = true;
             if (btn.textContent === correctAnswer) {
-                btn.className += ' bg-green-200 border-green-400';
+                btn.classList.add('correct');
             }
         });
 
         if (isCorrect) {
             score++;
-            selectedButton.className += ' bg-green-200 border-green-400';
-            feedbackContainer.innerHTML = `<p class="text-green-600 font-bold text-lg">Correct!</p>`;
+            selectedButton.classList.add('correct');
+            feedbackContainer.innerHTML = `<p class="verdict good">Correct!</p>` + (question.explanation ? `<p class="explanation">${question.explanation}</p>` : '');
         } else {
             wrongAnswers.push(question.subtopic);
-            selectedButton.className += ' bg-red-200 border-red-400';
-            feedbackContainer.innerHTML = `<p class="text-red-600 font-bold text-lg">Wrong! Correct answer: ${correctAnswer}</p>`;
+            selectedButton.classList.add('wrong');
+            feedbackContainer.innerHTML = `<p class="verdict bad">Wrong! Correct answer: ${correctAnswer}</p>` + (question.explanation ? `<p class="explanation">${question.explanation}</p>` : '');
         }
         
         scoreDisplay.textContent = `Score: ${score} / ${questions.length}`;
@@ -204,6 +225,9 @@ document.addEventListener('DOMContentLoaded', () => {
      */
     function showResults() {
         showScreen('results-screen');
+        const history = JSON.parse(localStorage.getItem('levelup-history') || '[]');
+        history.push({ topic: topics[currentTopic].name, difficulty: currentDifficulty, score, total: questions.length, date: new Date().toISOString() });
+        localStorage.setItem('levelup-history', JSON.stringify(history.slice(-20)));
         finalScore.textContent = `You scored ${score} out of ${questions.length}!`;
         
         if (wrongAnswers.length > 0) {
@@ -237,10 +261,17 @@ document.addEventListener('DOMContentLoaded', () => {
         for (const topicKey in topics) {
             const topic = topics[topicKey];
             const button = document.createElement('button');
-            button.className = `topic-btn p-5 rounded-lg text-white text-xl font-bold flex flex-col items-center justify-center transition-all hover:scale-105 ${topic.color}`;
-            button.innerHTML = `<span class="text-3xl mb-2 font-mono">${topic.icon}</span> ${topic.name}`;
+            button.className = 'topic-btn';
+            button.style.background = topic.bg;
+            button.innerHTML = `<span class="topic-icon">${topic.icon}</span> ${topic.name}`;
             button.onclick = () => selectTopic(topicKey);
             topicButtonsContainer.appendChild(button);
+        }
+        const history = JSON.parse(localStorage.getItem('levelup-history') || '[]');
+        if (history.length > 0) {
+            const last = history[history.length - 1];
+            historyLine.textContent = `Last quiz: ${last.topic} (${last.difficulty}) — ${last.score}/${last.total} · ${history.length} quiz${history.length > 1 ? 'zes' : ''} played`;
+            historyLine.classList.remove('hidden');
         }
         showScreen('selection-screen');
     }
