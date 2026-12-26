@@ -44,7 +44,7 @@ exports.handler = async function(event, context) {
     };
 
     // Current Gemini Flash model, with a fallback if it is ever retired.
-    const models = ['gemini-3.8-flash', 'gemini-3.6-flash'];
+    const models = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
 
     // --- Make the request to the Google API ---
     try {
